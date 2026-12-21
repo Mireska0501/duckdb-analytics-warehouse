@@ -1,0 +1,13 @@
+title,price,rating,availability,url,category
+The Clockwork Garden,8.99,5,In stock,https://example.com/books/clockwork-garden,Fiction
+A Brief History of Tea,12.50,4,In stock,https://example.com/books/brief-history-of-tea,History
+The Silent Cartographer,19.99,5,Out of stock,https://example.com/books/silent-cartographer,Fiction
+Python for Lighthouse Keepers,24.95,4,In stock,https://example.com/books/python-lighthouse,Technology
+The Moth Collector,5.49,3,In stock,https://example.com/books/moth-collector,Fiction
+Data Structures in the Wild,39.99,5,In stock,https://example.com/books/data-structures-wild,Technology
+A Field Guide to Clouds,15.00,2,Out of stock,https://example.com/books/field-guide-clouds,Science
+The Last Bookshop on Mars,9.95,4,In stock,https://example.com/books/last-bookshop-mars,Fiction
+Quantum Baking,55.00,5,In stock,https://example.com/books/quantum-baking,Science
+The Art of Doing Nothing,7.25,1,In stock,https://example.com/books/art-of-doing-nothing,Philosophy
+Maps of Imaginary Cities,22.50,3,Out of stock,https://example.com/books/maps-imaginary-cities,History
+The Compiler's Apprentice,49.99,4,In stock,https://example.com/books/compilers-apprentice,Technology
