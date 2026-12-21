@@ -41,7 +41,7 @@ Every source must have these six columns (same as the ETL pipeline output):
 | column | type | notes |
 |---|---|---|
 | `title` | text | book title |
-| `price` | number | in GBP |
+| `price` | number | in **THB** — source prices are GBP, converted on load (see Currency) |
 | `rating` | integer 1–5 | star rating |
 | `availability` | text | e.g. `In stock` / `Out of stock` |
 | `url` | text | unique per book — used for dedup |
@@ -51,11 +51,20 @@ Every source must have these six columns (same as the ETL pipeline output):
 
 | query | what it answers |
 |---|---|
-| `price_distribution` | book counts + min/max/avg price per price band (under £10, £10–£20, £20–£50, £50+) |
+| `price_distribution` | book counts + min/max/avg price per price band (under ฿500, ฿500–฿1000, ฿1000–฿2000, ฿2000+) |
 | `rating_vs_price` | avg/min/max price and count per star rating |
 | `stock_by_category` | in-stock vs out-of-stock counts per category |
 | `top_categories_by_avg_price` | categories ranked by average price (`--limit N`, default 5) |
 | `summary` | total books, category count, overall min/max/avg price |
+
+## Currency — prices are stored in THB
+
+books.toscrape.com quotes prices in GBP, but the warehouse stores prices
+in **Thai Baht (THB)**. Every load converts GBP → THB at a fixed rate of
+**1 GBP = 43.76 THB** (mid-market rate, Dec 21, 2026), rounded to 2
+decimals — see `GBP_TO_THB` in `warehouse.py`. Fixture totals in THB:
+12 books, sum ฿11,885.20, avg ฿990.43, min ฿240.24, max ฿2,406.80;
+Technology has the highest average price (฿1,676.44).
 
 ## Reloads are idempotent
 
@@ -84,8 +93,12 @@ reloads.
   any real bookstore.
 - **No live scraping.** This repo consumes ETL output (CSV/SQLite). It does
   not scrape anything itself and has no network code.
+- **Fixed exchange rate, not live.** The GBP → THB rate (43.76,
+  Dec 21, 2026) is a constant in `warehouse.py`; it does not track
+  the market. To refresh it, change `GBP_TO_THB` and re-run the tests
+  (expected THB totals in the tests are hand-computed from that rate).
 - **Hard-coded price bands and stock wording.** Price bands
-  (under £10 / £10–£20 / £20–£50 / £50+) are fixed in SQL, and
+  (under ฿500 / ฿500–฿1000 / ฿1000–฿2000 / ฿2000+) are fixed in SQL, and
   `stock_by_category` treats exactly the string `In stock` as in stock —
   any other wording (`Available`, `in stock`, …) counts as out of stock.
 - **No schema migration.** The `books` table is created once with
