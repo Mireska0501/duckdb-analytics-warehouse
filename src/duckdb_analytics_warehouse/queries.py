@@ -22,15 +22,15 @@ def _fetch_dicts(con: duckdb.DuckDBPyConnection, sql: str,
 def price_distribution(con: duckdb.DuckDBPyConnection) -> list[dict[str, Any]]:
     """Book counts and price stats per price band.
 
-    Bands: under £10, £10–£20, £20–£50, £50+.
+    Bands (THB): under ฿500, ฿500–฿1000, ฿1000–฿2000, ฿2000+.
     """
     return _fetch_dicts(con, """
         SELECT
             CASE
-                WHEN price < 10 THEN 'under_10'
-                WHEN price < 20 THEN '10_to_20'
-                WHEN price < 50 THEN '20_to_50'
-                ELSE '50_plus'
+                WHEN price < 500 THEN 'under_500'
+                WHEN price < 1000 THEN '500_to_1000'
+                WHEN price < 2000 THEN '1000_to_2000'
+                ELSE '2000_plus'
             END AS price_band,
             COUNT(*) AS book_count,
             ROUND(MIN(price), 2) AS min_price,
