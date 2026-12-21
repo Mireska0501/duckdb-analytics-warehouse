@@ -86,7 +86,7 @@ def test_loaded_row_content(con):
         "SELECT title, price, rating, availability, category FROM books "
         "WHERE url = 'https://example.com/books/quantum-baking'"
     ).fetchone()
-    assert row == ("Quantum Baking", 55.00, 5, "In stock", "Science")
+    assert row == ("Quantum Baking", 2406.80, 5, "In stock", "Science")
 
 
 def test_rating_constraint_rejects_out_of_range(empty_con, tmp_path):

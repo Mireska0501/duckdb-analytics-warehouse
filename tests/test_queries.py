@@ -1,9 +1,10 @@
 """Tests for each analytical query against the known 12-book fixture.
 
-Fixture totals (hand-computed):
-- 12 books, prices sum to 271.60, avg 22.63, min 5.49, max 55.00
+Fixture totals (hand-computed, prices in THB at 1 GBP = 43.76 THB,
+mid-market Dec 21, 2026; source prices in GBP x 43.76, rounded to 2dp):
+- 12 books, prices sum to 11885.20, avg 990.43, min 240.24, max 2406.80
 - Categories: Fiction 4, Technology 3, History 2, Science 2, Philosophy 1
-- Price bands: under_10: 4, 10_to_20: 3, 20_to_50: 4, 50_plus: 1
+- Price bands: under_500: 4, 500_to_1000: 4, 1000_to_2000: 2, 2000_plus: 2
 """
 
 import pytest
@@ -17,18 +18,18 @@ def _by(rows, key):
 
 def test_price_distribution_bands(con):
     dist = _by(queries.price_distribution(con), "price_band")
-    assert dist["under_10"]["book_count"] == 4
-    assert dist["10_to_20"]["book_count"] == 3
-    assert dist["20_to_50"]["book_count"] == 4
-    assert dist["50_plus"]["book_count"] == 1
+    assert dist["under_500"]["book_count"] == 4
+    assert dist["500_to_1000"]["book_count"] == 4
+    assert dist["1000_to_2000"]["book_count"] == 2
+    assert dist["2000_plus"]["book_count"] == 2
 
 
 def test_price_distribution_band_stats(con):
     dist = _by(queries.price_distribution(con), "price_band")
-    assert dist["under_10"]["min_price"] == 5.49
-    assert dist["under_10"]["max_price"] == 9.95
-    assert dist["50_plus"]["avg_price"] == 55.00
-    assert dist["50_plus"]["min_price"] == 55.00
+    assert dist["under_500"]["min_price"] == 240.24
+    assert dist["under_500"]["max_price"] == 435.41
+    assert dist["2000_plus"]["avg_price"] == 2297.18
+    assert dist["2000_plus"]["min_price"] == 2187.56
 
 
 def test_price_distribution_covers_all_books(con):
@@ -47,11 +48,11 @@ def test_rating_vs_price_counts(con):
 
 def test_rating_vs_price_averages(con):
     by_rating = _by(queries.rating_vs_price(con), "rating")
-    assert by_rating[5]["avg_price"] == pytest.approx(30.99, abs=0.01)
-    assert by_rating[4]["avg_price"] == pytest.approx(24.35, abs=0.01)
-    assert by_rating[5]["min_price"] == 8.99
-    assert by_rating[5]["max_price"] == 55.00
-    assert by_rating[1]["avg_price"] == 7.25
+    assert by_rating[5]["avg_price"] == pytest.approx(1356.23, abs=0.01)
+    assert by_rating[4]["avg_price"] == pytest.approx(1065.44, abs=0.01)
+    assert by_rating[5]["min_price"] == 393.40
+    assert by_rating[5]["max_price"] == 2406.80
+    assert by_rating[1]["avg_price"] == 317.26
 
 
 def test_rating_vs_price_ordered(con):
@@ -81,9 +82,9 @@ def test_stock_by_category_in_out(con):
 def test_top_categories_by_avg_price_order(con):
     top = queries.top_categories_by_avg_price(con)
     assert top[0]["category"] == "Technology"
-    assert top[0]["avg_price"] == pytest.approx(38.31, abs=0.01)
+    assert top[0]["avg_price"] == pytest.approx(1676.44, abs=0.01)
     assert top[1]["category"] == "Science"
-    assert top[1]["avg_price"] == 35.00
+    assert top[1]["avg_price"] == 1531.60
     assert top[-1]["category"] == "Philosophy"
 
 
@@ -97,9 +98,9 @@ def test_summary_totals(con):
     s = queries.summary(con)
     assert s["total_books"] == 12
     assert s["categories"] == 5
-    assert s["min_price"] == 5.49
-    assert s["max_price"] == 55.00
-    assert s["avg_price"] == pytest.approx(22.63, abs=0.01)
+    assert s["min_price"] == 240.24
+    assert s["max_price"] == 2406.80
+    assert s["avg_price"] == pytest.approx(990.43, abs=0.01)
 
 
 def test_queries_on_empty_db(empty_con):

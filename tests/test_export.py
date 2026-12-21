@@ -17,7 +17,7 @@ def test_export_csv_round_trip(con, tmp_path):
     assert rows[0]["rating"] == "1"
     assert rows[4]["rating"] == "5"
     assert rows[4]["book_count"] == "4"
-    assert rows[4]["avg_price"] == "30.99"
+    assert rows[4]["avg_price"] == "1356.23"
 
 
 def test_export_json_round_trip(con, tmp_path):
